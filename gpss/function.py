@@ -19,5 +19,17 @@ class Function:
 				if point[0] >= val:
 					break
 			return point[1]
+		elif self.type == "C":
+			val = self.simulation.rngs[self.arg].random()
+			if val <= self.points[0][0]:
+				return self.points[0][1]
+			for i in range(1, len(self.points)):
+				x0, y0 = self.points[i - 1]
+				x1, y1 = self.points[i]
+				if val <= x1:
+					if x1 == x0:
+						return y1
+					return y0 + (val - x0) * (y1 - y0) / (x1 - x0)
+			return self.points[-1][1]
 		else:
-			raise NotImplementedError("Only discrete Functions have yet to be implemented")
+			raise NotImplementedError(f"Unsupported Function type \"{self.type}\"")

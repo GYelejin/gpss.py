@@ -6,7 +6,7 @@ undefined = object()
 
 OPORD = 0x41 # ord("A")
 MAX_OPERAND_COUNT = 7
-FUNCTION_TYPES = ("D",)
+FUNCTION_TYPES = ("D", "C")
 
 class Parser:
 	def __init__(self):
@@ -257,10 +257,14 @@ class Parser:
 
 	def parse_operand(self, statement, index, default=undefined, req=None, sna_classes=()):
 		try:
-			if default is not undefined:
-				statement.operands[index] = default if not statement.operands[index] else int(statement.operands[index])
+			if default is not undefined and not statement.operands[index]:
+				statement.operands[index] = default
 			else:
-				statement.operands[index] = int(statement.operands[index])
+				raw = statement.operands[index]
+				try:
+					statement.operands[index] = int(raw)
+				except ValueError:
+					statement.operands[index] = float(raw)
 		except ValueError:
 			# Not an integer, check for allowed SNAs
 			for sna_class in sna_classes:

@@ -26,10 +26,14 @@ class TransactionGenerator:
 
 		# Add event to event list to generate next Transaction
 		if time is None:
-			interval, spread = map(int, self.operands[0:2])
-			time = self.simulation.time + interval
-			if spread != 0:
-				time += self.simulation.rngs[1].randint(-spread, spread)
+			op0 = self.operands[0]() if callable(self.operands[0]) else self.operands[0]
+			op1 = self.operands[1]() if callable(self.operands[1]) else self.operands[1]
+			time = self.simulation.time + op0
+			if op1 != 0:
+				if isinstance(op0, float) or isinstance(op1, float):
+					time += self.simulation.rngs[1].uniform(-op1, op1)
+				else:
+					time += self.simulation.rngs[1].randint(-op1, op1)
 
 		if time < self.simulation.time:
 			simulation_error(self.simulation.parser.infile, self.block.linenum,
@@ -79,11 +83,15 @@ class Transaction:
 				self.simulation.queues[block.operands[0]].depart(self, block.operands[1])
 
 			elif block.type is StatementType.ADVANCE:
-				interval, spread = map(int, block.operands[0:2])
+				op0 = block.operands[0]() if callable(block.operands[0]) else block.operands[0]
+				op1 = block.operands[1]() if callable(block.operands[1]) else block.operands[1]
 				# Add event for end of delay
-				time = self.simulation.time + interval
-				if spread != 0:
-					time += self.simulation.rngs[1].randint(-spread, spread)
+				time = self.simulation.time + op0
+				if op1 != 0:
+					if isinstance(op0, float) or isinstance(op1, float):
+						time += self.simulation.rngs[1].uniform(-op1, op1)
+					else:
+						time += self.simulation.rngs[1].randint(-op1, op1)
 
 				if time < self.simulation.time:
 					simulation_error(self.simulation.parser.infile, block.linenum,
